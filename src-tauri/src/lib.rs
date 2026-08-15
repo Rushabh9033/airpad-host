@@ -3,6 +3,7 @@
 
 mod input;
 pub mod pairing;
+mod platform;
 pub mod protocol;
 mod state;
 pub mod transport;

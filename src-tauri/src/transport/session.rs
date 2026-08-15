@@ -51,6 +51,12 @@ where
         if bytes.is_empty() {
             continue;
         }
+        tracing::info!(
+            "rx frame type=0x{:02x} len={} head={:02x?}",
+            bytes[0],
+            bytes.len(),
+            &bytes[..bytes.len().min(16)]
+        );
         // Use the typed-touch decoder so DOWN/MOVE are distinguished.
         let msg = if bytes[0] == messages::MSG_TOUCH_DOWN || bytes[0] == messages::MSG_TOUCH_MOVE {
             match messages::decode_touch_typed(bytes[0], &bytes[1..]) {

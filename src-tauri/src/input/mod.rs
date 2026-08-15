@@ -4,9 +4,10 @@
 use std::collections::HashMap;
 use std::time::Instant;
 
-use enigo::{Axis, Button, Coordinate, Direction, Enigo, Mouse, Settings};
+use enigo::{Axis, Button, Direction, Enigo, Mouse, Settings};
 use tokio::sync::Mutex;
 
+use crate::platform;
 use crate::protocol::messages::{ButtonEvent, Decoded, HelloMessage, ScrollEvent, TouchPoint};
 
 #[inline]
@@ -129,14 +130,23 @@ impl CursorEngine {
 
     async fn on_touch_down(&mut self, p: TouchPoint) {
         let (ax, ay) = self.abs_xy(&p);
-        let err = self
-            .enigo
-            .lock()
-            .await
-            .move_mouse(ax, ay, Coordinate::Abs)
-            .err();
-        if let Some(e) = err {
-            self.warn_first("move_mouse", e);
+        tracing::info!(
+            "touch_down id={} xy=({},{}) -> abs=({},{}) display={}x{}",
+            p.finger_id,
+            p.x,
+            p.y,
+            ax,
+            ay,
+            self.display.width,
+            self.display.height
+        );
+        // Use platform::move_cursor on Windows because enigo's move_mouse
+        // uses SendInput which silently no-ops from a non-foreground
+        // thread (we run inside a tokio worker). mouse_event works from
+        // any thread.
+        let move_err = platform::move_cursor(ax, ay).err();
+        if let Some(e) = move_err {
+            self.warn_first("move_cursor", e);
         }
         let f = Finger {
             down_at: Instant::now(),
@@ -160,14 +170,9 @@ impl CursorEngine {
             }
         }
         let (ax, ay) = self.abs_xy(&p);
-        let err = self
-            .enigo
-            .lock()
-            .await
-            .move_mouse(ax, ay, Coordinate::Abs)
-            .err();
-        if let Some(e) = err {
-            self.warn_first("move_mouse", e);
+        let move_err = platform::move_cursor(ax, ay).err();
+        if let Some(e) = move_err {
+            self.warn_first("move_cursor", e);
         }
     }
 
@@ -233,5 +238,8 @@ impl CursorEngine {
             tracing::warn!("input: {} failed: {} (likely macOS Accessibility)", ctx, e);
             self.primary_logged = true;
         }
+        // Always also emit a tracing event at info level so each call
+        // shows up in stdout, not just the first one.
+        tracing::info!("input: {} err: {}", ctx, e);
     }
 }

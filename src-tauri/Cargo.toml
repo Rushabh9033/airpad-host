@@ -23,6 +23,7 @@ tokio-util = { version = "0.7", features = ["codec"] }
 futures = "0.3"
 bytes = "1"
 enigo = "0.2"
+windows-sys = { version = "0.59", features = ["Win32_UI_Input_KeyboardAndMouse"] }
 qrcode = "0.14"
 get_if_addrs = "0.5"
 serde = { version = "1", features = ["derive"] }
