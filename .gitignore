@@ -1,0 +1,26 @@
+# Rust
+src-tauri/target/
+**/*.rs.bk
+Cargo.lock
+
+# Node / Vite / Tauri webview
+node_modules/
+dist/
+*.local
+.vite/
+
+# Tauri
+src-tauri/gen/schemas/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Logs
+*.log
+tsconfig.tsbuildinfo
